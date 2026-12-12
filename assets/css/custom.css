@@ -345,3 +345,11 @@ body.image-wheel-zoom { overflow-anchor: none; }
     font-variant-numeric: tabular-nums;
   }
 }
+
+@media (max-width: 480px) {
+  html:has(link[rel="canonical"][href$="/posts/kite-string/"]) #single_header h1 {
+    font-size: clamp(1.6rem, 8vw, 2.25rem);
+    text-wrap: balance;
+    line-height: 1.25;
+  }
+}
