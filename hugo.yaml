@@ -11,6 +11,13 @@ frontmatter:
 enableRobotsTXT: true
 enableEmoji: true
 summaryLength: 100
+# 站内文章卡片只展示文字，保留分享链接的预览图。
+cascade:
+  - target:
+      path: "/posts/**"
+      kind: page
+    params:
+      hideFeatureImage: true
 pagination:
   pagerSize: 9
 # 过程稿只保留在本地写作目录，不作为页面或文章资源发布。
@@ -90,7 +97,6 @@ params:
     showCategoriesInSecondaryColor: true
     showZenMode: true
   list:
-    featureImageHover: true
     showSummary: true
     showCards: true
     cardView: true
