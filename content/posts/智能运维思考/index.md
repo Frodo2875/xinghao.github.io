@@ -5,6 +5,8 @@ draft: false
 slug: intelligent-operations-notes
 description: "围绕数据库智能诊断、性能优化与 Agent 交互，梳理调研方向和企业需求沟通问题。"
 summary: "智能运维究竟能做什么，“智能”体现在哪里？从六个调研方向出发，整理数据库诊断、性能优化与 Agent 的能力边界，以及需要和企业进一步讨论的问题。"
+series: ["数据库智能运维"]
+series_order: 1
 categories: [技术笔记]
 tags: [智能运维, 数据库, Agent, 产品调研]
 ---

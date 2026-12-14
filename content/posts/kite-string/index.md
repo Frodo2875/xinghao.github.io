@@ -5,6 +5,8 @@ draft: false
 slug: kite-string
 description: "关于告别、陪伴，还有我心里那只爱玩又缺乏安全感的小猫。"
 summary: "我的心中住着一个小孩，放开的时候，是一只快快乐乐、充满好奇的猫咪。啥事都想玩一玩，啥东西都想瞧一瞧。"
+build:
+  publishResources: false
 categories: [随笔]
 tags: [随想, 成长]
 showTableOfContents: false
@@ -28,7 +30,7 @@ showTableOfContents: false
 
 我的心中住着一个小孩，放开的时候，是一只快快乐乐、充满好奇的猫咪。啥事都想玩一玩，啥东西都想瞧一瞧。只要有很简单的陪伴和玩耍，它就很容易快乐，就是这么不讲道理。
 
-{{< figure default=true src="luo-xiaohei.gif" alt="小黑坐着左右张望，眨了眨眼，歪着头轻轻摆尾" width="196" class="flex justify-center" >}}
+{{< figure default=true src="luo-xiaohei.webp" alt="小黑坐着左右张望，眨了眨眼，歪着头轻轻摆尾" width="196" class="flex justify-center" >}}
 
 猫咪在自己的小房子里安安静静地待着时，又很容易去想，今天的“小疯狂”是不是有点过头了？会不会变得不像自己了？
 

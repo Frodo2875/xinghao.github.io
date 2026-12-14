@@ -1,6 +1,6 @@
 /* Extend Blowfish's preview without changing the theme submodule. */
 (() => {
-  const zoom = mediumZoom(document.querySelectorAll("img:not(.nozoom)"), {
+  const zoom = mediumZoom(document.querySelectorAll("img:not(.nozoom, .author img)"), {
     margin: 24,
     background: "rgba(0,0,0,0.75)",
     // Mobile browsers can adjust scroll anchoring during a pinch. Explicit

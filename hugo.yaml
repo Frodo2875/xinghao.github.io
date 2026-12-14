@@ -13,7 +13,11 @@ enableEmoji: true
 summaryLength: 100
 pagination:
   pagerSize: 9
+# 过程稿只保留在本地写作目录，不作为页面或文章资源发布。
+ignoreFiles:
+  - '(?i)(^|[/\\])(Draft|context)\.md$'
 taxonomies:
+  series: series
   category: categories
   tag: tags
 outputs:
@@ -36,8 +40,13 @@ params:
   enableSearch: true
   enableCodeCopy: true
   mainSections: [posts]
+  defaultSocialImage: img/social-share.jpg
+  smartTOC: true
+  smartTOCHideUnfocusedChildren: true
+  highlightCurrentMenuArea: true
   author:
     name: Xinghao
+    image: img/author.webp
     headline: "学习，构建，记录。"
     links:
       - github: https://github.com/Frodo2875
@@ -55,7 +64,16 @@ params:
     cardView: true
     showMoreLink: true
     showMoreLinkDest: posts/
+  # 公开仓库启用 Discussions 并安装 Giscus App。访问 https://giscus.app/zh-CN
+  # 选择仓库和讨论分类，把 data-repo-id、data-category、data-category-id 的值
+  # 依次填入 repoId、category、categoryId，再开启 article.showComments。
+  giscus:
+    repo: Frodo2875/xinghao.github.io
+    repoId: ""
+    category: ""
+    categoryId: ""
   article:
+    showComments: false
     showDate: true
     showDateUpdated: true
     showAuthor: true
@@ -67,7 +85,12 @@ params:
     showPagination: true
     showHeadingAnchors: true
     showReadingProgress: true
+    showRelatedContent: true
+    relatedContentLimit: 3
+    showCategoriesInSecondaryColor: true
+    showZenMode: true
   list:
+    featureImageHover: true
     showSummary: true
     showCards: true
     cardView: true
@@ -86,7 +109,7 @@ menu:
     - {name: 友链, pageRef: /friends, weight: 45}
     - {name: 关于, pageRef: /about, weight: 50}
   footer:
-    - {name: RSS, url: "https://frodo2875.github.io/xinghao.github.io/index.xml", weight: 10}
+    - {identifier: rss, name: RSS, weight: 10}
     - {name: GitHub, url: "https://github.com/Frodo2875", weight: 20}
 markup:
   goldmark:

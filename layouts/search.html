@@ -1,7 +1,18 @@
 {{ define "main" }}
-<section class="prose dark:prose-invert mt-12">
-  <h1>{{ .Title }}</h1>
-  <p>搜索文章标题与正文。也可以使用导航栏的搜索按钮，或按 Ctrl / ⌘ + K。</p>
-  <button type="button" class="rounded-lg bg-primary-600 px-6 py-3 text-white font-semibold" onclick="document.getElementById('search-button').click()">打开站内搜索</button>
+<section class="post-search mt-8">
+  <h1 class="text-4xl font-extrabold">{{ .Title }}</h1>
+  <form role="search" aria-label="搜索文章" action="{{ .RelPermalink }}"
+        data-index="{{ (site.Home.OutputFormats.Get "json").RelPermalink }}"
+        data-section="{{ (site.GetPage "/posts").RelPermalink }}">
+    <input type="search" name="q" id="post-search-query" aria-label="搜索文章标题、摘要与正文"
+           placeholder="{{ .Params.placeholder }}" maxlength="100">
+    <button type="submit" class="rounded-lg bg-primary-600 text-white font-semibold">搜索</button>
+  </form>
+  <p id="post-search-status" role="status">输入关键词搜索标题、摘要和正文，多个关键词用空格分隔。</p>
+  <noscript>请启用 JavaScript，或前往<a href="{{ "archives/" | relLangURL }}">文章归档</a>。</noscript>
+  <ul class="reading-list" id="post-search-results"></ul>
 </section>
+{{ with resources.Get "js/post-search.js" | minify | fingerprint }}
+  <script defer src="{{ .RelPermalink }}"></script>
+{{ end }}
 {{ end }}

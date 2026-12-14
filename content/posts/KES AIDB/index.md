@@ -6,9 +6,14 @@ draft: false
 slug: kes-ai-database-operations
 description: "结合 KES AI、KEMCC 与数据库原生诊断能力，讨论千台级异构数据库的持续采集、按需诊断、统一语义与受控执行。"
 summary: "KES AI 的库内语义、计算与安全能带来哪些借鉴？从产品能力、采集边界到双通道架构与 PoC 验证，梳理千台级数据库智能运维的落地思路。"
+series: ["数据库智能运维"]
+series_order: 6
+build:
+  publishResources: false
 categories: [技术笔记]
 tags: [KES AI, 数据库, 智能运维, 统一纳管, Agent]
 showTableOfContents: true
+featureimage: cover-architecture.jpg
 ---
 
 2026 年 10 月 30 日，电科金仓正式发布 KES AI 数据库，提出将业务语义理解、库内计算推理以及原生安全管控融入数据库内核。
@@ -190,7 +195,7 @@ KES AI 并没有直接消除这个矛盾。
 **“持续采集 + 按需诊断 + 统一语义 + 受控执行”的双通道架构。**
 
 {{< figure
-  src="KES AI 千台数据库智能运维架构.png"
+  src="architecture.webp"
   alt="KES AI 的库内语义、计算与安全能力，以及面向异构数据库的持续监控和按需诊断双通道架构"
   caption="KES AI 千台数据库智能运维架构：上半部分梳理产品能力，下半部分为本文提出的工程建议，并非厂商现成方案。点击图片可放大查看。"
 >}}

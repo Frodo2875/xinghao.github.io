@@ -1,0 +1,58 @@
+<div class="main-menu flex items-center w-full gap-2 p-1 pl-0">
+  <a href="{{ "" | relLangURL }}" class="site-brand">
+    <img class="nozoom" src="{{ "favicon.svg" | relURL }}" width="26" height="26" alt="">
+    <span>{{ .Site.Title | markdownify }}</span>
+  </a>
+  <div class="flex items-center ms-auto">
+    <div class="site-nav-desktop">
+      {{ partial "header/components/desktop-menu.html" . }}
+    </div>
+    <div class="site-nav-mobile">
+      {{ partial "header/components/mobile-menu.html" . }}
+    </div>
+  </div>
+</div>
+
+{{ if .Site.Menus.subnavigation }}
+  <nav id="main-menu" aria-label="{{ i18n "nav.main_menu" }}">
+    <div
+      class="main-menu flex pb-3 flex-col items-end justify-between md:justify-start space-x-3 {{ if .Site.Params.Logo }}
+        -mt-[15px]
+      {{ end }}">
+      <div class="hidden md:flex items-center space-x-5">
+        {{ range .Site.Menus.subnavigation }}
+          <a
+            href="{{ .URL }}"
+            {{ if or (strings.HasPrefix .URL "http:" ) (strings.HasPrefix .URL "https:" ) }}
+              target="_blank"
+            {{ end }}
+            class="flex items-center bf-icon-color-hover">
+            {{ if .Pre }}
+              <span {{ if and .Pre .Name }}class="mr-1"{{ end }}>
+                {{ partial "icon.html" .Pre }}
+              </span>
+            {{ end }}
+            <span class="text-xs font-light" title="{{ .Title }}">
+              {{ .Name | markdownify }}
+            </span>
+          </a>
+        {{ end }}
+      </div>
+    </div>
+  </nav>
+{{ end }}
+
+{{ if .Site.Params.highlightCurrentMenuArea }}
+  <script>
+    (function () {
+      var links = document.querySelectorAll(".site-nav-desktop a[href], .site-nav-mobile a[href]");
+      links.forEach(function (link) {
+        if (link.pathname !== window.location.pathname) return;
+        var targets = link.querySelectorAll("span");
+        targets.forEach(function (el) {
+          el.classList.add("active");
+        });
+      });
+    })();
+  </script>
+{{ end }}

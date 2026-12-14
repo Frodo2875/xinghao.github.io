@@ -5,6 +5,8 @@ draft: false
 slug: database-control-platform-collection
 description: "从统一纳管、智能诊断与安全管控出发，结合产品调研梳理异构数据库采集的四层设计与首轮验证。"
 summary: "把资产、监控、诊断和处置接在同一条链路上。重点讨论探针与远程取数、HTTP 与 Kafka、中心 OceanBase 落库，以及探针失联后的管理。"
+series: ["数据库智能运维"]
+series_order: 4
 categories: [技术笔记]
 tags: [智能运维, 数据库, 数据采集, OceanBase]
 ---

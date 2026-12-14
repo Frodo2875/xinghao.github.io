@@ -6,9 +6,14 @@ draft: false
 slug: ontox-operations-agent-collection
 description: "从 Ontox 的 Daemon 与连接器架构出发，分析千台级异构数据库的部署、采集、诊断和安全边界。"
 summary: "少量 Daemon 能减轻逐机部署负担，但不等于解决高频采集。重点讨论如何复用监控、分离持续采集与按需诊断，并通过 PoC 验证容量、证据与安全边界。"
+series: ["数据库智能运维"]
+series_order: 5
+build:
+  publishResources: false
 categories: [技术笔记]
 tags: [Ontox, 智能运维, 数据库, 数据采集, Agent]
 showTableOfContents: true
+featureimage: cover-architecture.jpg
 ---
 
 > **先说判断：Ontox 值得借鉴的是“少量区域节点 + 连接器 + 证据链”的生产接入与诊断思路。它有助于减少逐机部署负担，但不能直接等同于已验证的千台服务器实时采集方案。**
@@ -88,7 +93,7 @@ Ontox 的思路是通过连接器使用 SSH、Kubernetes、Prometheus、Zabbix�
 
 ### 3.3 把小规模示例放入企业总体架构
 
-{{< figure src="Ontox千台数据库智能运维架构.png" alt="Ontox 千台数据库智能运维架构：上半部分为原文示例，下半部分为持续采集与按需取证的企业改造建议" caption="图 3：总体架构。上半部分概括原文示例，下半部分是待 PoC 验证的企业方案；图中规模与频率不构成产品性能承诺。" >}}
+{{< figure src="architecture.webp" alt="Ontox 千台数据库智能运维架构：上半部分为原文示例，下半部分为持续采集与按需取证的企业改造建议" caption="图 3：总体架构。上半部分概括原文示例，下半部分是待 PoC 验证的企业方案；图中规模与频率不构成产品性能承诺。" >}}
 
 ## 四、最值得借鉴和继续思考的四个问题
 

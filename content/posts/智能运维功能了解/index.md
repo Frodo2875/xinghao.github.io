@@ -5,6 +5,8 @@ draft: false
 slug: intelligent-diagnostics-overview
 description: "智能诊断要做什么、运维知识、与传统诊断的不同，以及性能优化。"
 summary: "从原来的“查看和解决问题”到“主动发现、分析和辅助决策”的智能诊断。"
+series: ["数据库智能运维"]
+series_order: 2
 categories: [技术笔记]
 tags: [智能运维, 智能诊断, 数据库]
 ---

@@ -1,0 +1,19 @@
+{{ define "main" }}
+  <header class="mt-8 mb-10">
+    <h1 class="text-4xl font-extrabold">{{ .Title }}</h1>
+    <p class="mt-4 text-neutral-500 dark:text-neutral-400">共 {{ len .Pages }} 篇，按推荐阅读顺序排列。</p>
+  </header>
+  <ol class="reading-list">
+    {{ range sort .Pages "Params.series_order" }}
+      <li>
+        <a href="{{ .RelPermalink }}">
+          <span class="reading-number">{{ printf "%02d" .Params.series_order }}</span>
+          <div>
+            <h2>{{ .Title }}</h2>
+            <p>{{ .Summary | plainify }}</p>
+          </div>
+        </a>
+      </li>
+    {{ end }}
+  </ol>
+{{ end }}

@@ -1,11 +1,23 @@
 {{ define "main" }}
+{{ $years := (where site.RegularPages "Section" "posts").GroupByDate "2006" }}
 <header class="mt-8 mb-10">
   <h1 class="text-4xl font-extrabold">{{ .Title }}</h1>
   <p class="mt-4 text-neutral-500 dark:text-neutral-400">按时间回看，每一篇记录都是一个脚印。</p>
+  <nav class="archive-links" aria-label="按年份跳转或查找文章">
+    {{ range $years }}
+      <a href="#year-{{ .Key }}">{{ .Key }} 年</a>
+    {{ end }}
+    {{ with site.GetPage "/search" }}
+      <a href="{{ .RelPermalink }}">搜索文章</a>
+    {{ end }}
+    {{ range site.Taxonomies.series }}
+      <a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}专题</a>
+    {{ end }}
+  </nav>
 </header>
-{{ range (where site.RegularPages "Section" "posts").GroupByDate "2006" }}
-<section class="archive-year">
-  <h2 class="text-2xl font-bold">{{ .Key }} <span class="text-base font-normal text-neutral-500">/ {{ len .Pages }} 篇</span></h2>
+{{ range $years }}
+<section class="archive-year" id="year-{{ .Key }}" tabindex="-1">
+  <h2 class="text-2xl font-bold">{{ .Key }} <span class="text-base font-normal text-neutral-500 dark:text-neutral-400">/ {{ len .Pages }} 篇</span></h2>
   {{ range .Pages }}
   <div class="archive-row">
     <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01 / 02" }}</time>
