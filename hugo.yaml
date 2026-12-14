@@ -53,7 +53,6 @@ params:
   highlightCurrentMenuArea: true
   author:
     name: Xinghao
-    image: img/author.webp
     headline: "学习，构建，记录。"
     links:
       - github: https://github.com/Frodo2875
