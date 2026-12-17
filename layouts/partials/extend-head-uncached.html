@@ -8,3 +8,12 @@ window.MathJax = {
 </script>
 <script defer src="{{ "vendor/mathjax/tex-mml-chtml.js" | relURL }}"></script>
 {{- end }}
+
+{{- if .HasShortcode "soundscape" }}
+  {{ with resources.Get "css/soundscape.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}">
+  {{ end }}
+  {{ with resources.Get "js/soundscape.js" | minify | fingerprint }}
+    <script defer src="{{ .RelPermalink }}"></script>
+  {{ end }}
+{{- end }}

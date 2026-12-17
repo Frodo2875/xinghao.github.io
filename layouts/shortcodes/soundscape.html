@@ -1,0 +1,10 @@
+{{- $scene := .Get "scene" -}}
+{{- $img := .Page.Resources.Get (printf "%s.webp" $scene) -}}
+<figure class="soundscape" data-scene="{{ $scene }}">
+  <div class="soundscape-art">
+    <img loading="lazy" decoding="async" src="{{ $img.RelPermalink }}" alt="{{ .Get "alt" }}"
+         width="{{ $img.Width }}" height="{{ $img.Height }}" title="《{{ .Get "title" }}》">
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <figcaption>{{ .Get "caption" }}</figcaption>
+</figure>

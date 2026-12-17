@@ -1,0 +1,14 @@
+.article-content .soundscape { margin: 2em 0; }
+@media (min-width: 64rem) {
+  .article-content .soundscape { width: min(46rem, 72vw); max-width: none; }
+}
+.soundscape-art { position: relative; overflow: hidden; border-radius: .85rem; }
+.soundscape-art img { display: block; width: 100%; height: auto; margin: 0; }
+.soundscape-art canvas, .soundscape-zoom {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; mix-blend-mode: screen;
+}
+.soundscape-zoom { position: fixed; top: 0; left: 0; z-index: 999; }
+.article-content .soundscape figcaption { margin-top: .7em; font-size: .9em; text-align: center; opacity: .8; }
+@media print { .soundscape-art canvas { display: none; } }
+.article-content:has(.soundscape) p:has(> strong:only-child) { text-wrap: balance; }
