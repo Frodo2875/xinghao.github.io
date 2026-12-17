@@ -1,7 +1,15 @@
-.article-content .soundscape { margin: 2em 0; }
-@media (min-width: 64rem) {
-  .article-content .soundscape { width: min(46rem, 72vw); max-width: none; }
+/* Keep the title, text and illustrations in one column on pages without a sidebar. */
+main > article:not(:has(.toc)) {
+  max-width: 48rem;
+  margin-inline: auto;
 }
+main > article:not(:has(.toc)) > :is(header, footer),
+main > article > .prose > div:only-child,
+main > article > .prose > div:only-child > .article-content {
+  width: 100%;
+  max-width: 100%;
+}
+.article-content .soundscape { margin: 2em 0; }
 .soundscape-art { position: relative; overflow: hidden; border-radius: .85rem; }
 .soundscape-art img { display: block; width: 100%; height: auto; margin: 0; }
 .soundscape-art canvas, .soundscape-zoom {
