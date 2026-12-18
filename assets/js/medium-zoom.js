@@ -22,11 +22,80 @@
   hint.hidden = true;
   document.body.append(hint);
 
-  const previews = () => document.querySelectorAll(".medium-zoom-image--opened");
+  // Keep medium-zoom's original overlay and scroll position. The next image
+  // may be off screen or inside a collapsed <details> with no layout box.
+  let images = [];
+  let index = 0;
+  let pending = null;
+  let slide = null;
+  const originals = () => document.querySelectorAll("body > .medium-zoom-image--opened");
+  const previews = () => slide ? [slide] : originals();
+  const notifyPreview = (target, preview) => target?.dispatchEvent(
+    new CustomEvent("article-preview", { detail: preview })
+  );
+
+  function navigate(step) {
+    if (!active || images.length < 2) return;
+    // Count rapid key presses from the requested slide, even while it loads.
+    const next = ((pending?.index ?? index) + step + images.length) % images.length;
+    pending = null;
+    if (next === index) return;
+    const source = images[next];
+    const image = new Image();
+    const request = { index: next };
+    pending = request;
+    image.alt = source.alt;
+    image.className = "medium-zoom-image--opened";
+    image.addEventListener("click", () => zoom.close());
+    image.onload = () => {
+      if (pending !== request) return;
+      pending = null;
+      notifyPreview(images[index], null);
+      slide?.remove();
+      if (!slide) {
+        originals().forEach(clone => { clone.style.visibility = "hidden"; });
+      }
+      slide = image;
+      index = next;
+      scale = 1;
+      panX = panY = 0;
+      gesture = null;
+      pointers.clear();
+      const margin = 2 * zoom.getOptions().margin;
+      const fit = Math.min(
+        (document.documentElement.clientWidth - margin) / image.naturalWidth,
+        (document.documentElement.clientHeight - margin) / image.naturalHeight,
+        image.src.endsWith(".svg") ? Infinity : 1
+      );
+      Object.assign(image.style, {
+        position: "fixed", inset: "0", margin: "auto",
+        width: image.naturalWidth * fit + "px", height: image.naturalHeight * fit + "px"
+      });
+      document.body.append(image);
+      render();
+      notifyPreview(source, image);
+    };
+    image.onerror = () => {
+      if (pending !== request) return;
+      pending = null;
+      hint.textContent = "图片加载失败，可继续切换";
+    };
+    image.src = source.dataset.zoomSrc || source.currentSrc || source.src;
+  }
+
+  document.addEventListener("keydown", event => {
+    if (!active || pointers.size || images.length < 2 || event.defaultPrevented || event.isComposing ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+        event.target.isContentEditable || event.target.matches?.("input, textarea, select")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    navigate(event.key === "ArrowRight" ? 1 : -1);
+  });
+
   function render() {
     const offsetX = scrollX, offsetY = scrollY;
     previews().forEach((image) => {
-      if (!transforms.has(image)) {
+      if (!slide && !transforms.has(image)) {
         transforms.set(image, image.style.transform);
         positions.set(image, { position: image.style.position, top: image.style.top, left: image.style.left });
         // Keep enlarged clones in the viewport instead of extending the
@@ -37,15 +106,21 @@
         image.style.top = `${top}px`;
         image.style.left = `${left}px`;
       }
-      image.style.transform = `translate3d(${panX}px, ${panY}px, 0) ${transforms.get(image)} scale(${scale})`;
+      image.style.transform = `translate3d(${panX}px, ${panY}px, 0) ${transforms.get(image) || ""} scale(${scale})`;
     });
+    const multiple = images.length > 1;
+    const count = multiple ? `${index + 1}/${images.length} · ` : "";
+    const touch = multiple && scale <= 1.01 ? "左右切图" : "单指拖动";
     const controls = matchMedia("(pointer: coarse)").matches
-      ? "双指缩放 · 单指拖动 · 轻点关闭"
-      : "滚轮缩放 · 拖动查看 · Esc 关闭";
-    hint.textContent = `${Math.round(scale * 100)}% · ${controls}`;
+      ? `双指缩放 · ${touch} · 轻点关闭`
+      : `${multiple ? "← → 切图 · " : ""}滚轮缩放 · 拖动查看 · Esc 关闭`;
+    hint.textContent = `${count}${Math.round(scale * 100)}% · ${controls}`;
   }
 
-  zoom.on("opened", () => {
+  zoom.on("opened", ({ target }) => {
+    const article = target.closest("main > article > section .article-content");
+    images = article ? zoom.getImages().filter(img => article.contains(img)) : [];
+    index = images.indexOf(target);
     active = true;
     scale = 1;
     panX = panY = 0;
@@ -58,17 +133,21 @@
     document.documentElement.classList.add("image-preview-open");
     hint.hidden = false;
     render();
+    notifyPreview(target, previews()[0]);
   });
   zoom.on("close", () => {
     active = false;
+    pending = null;
+    notifyPreview(images[index], null);
+    images = [];
+    slide?.remove();
+    slide = null;
     pointers.clear();
     gesture = null;
     gestureUsed = false;
     suppressClickUntil = 0;
-    transforms.forEach((transform, image) => {
-      image.style.transform = transform;
-      Object.assign(image.style, positions.get(image));
-    });
+    // medium-zoom clears its transforms to animate back to the original.
+    positions.forEach((position, image) => Object.assign(image.style, position));
     transforms.clear();
     positions.clear();
     document.body.classList.remove("image-wheel-zoom");
@@ -121,6 +200,10 @@
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     target.setPointerCapture(event.pointerId);
     beginGesture();
+    if (gesture && pointers.size === 1 && event.pointerType === "touch" &&
+        scale <= 1.01 && images.length > 1) {
+      gesture.swipe = true;
+    }
   }, true);
   document.addEventListener("pointermove", (event) => {
     if (!pointers.has(event.pointerId) || !gesture) return;
@@ -146,6 +229,23 @@
   }, true);
   function endPointer(event) {
     if (!pointers.delete(event.pointerId)) return;
+    // A quick tap after a swipe may not produce a browser click.
+    if (event.type === "pointerup" && event.pointerType === "touch" && !gestureUsed &&
+        gesture && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) <= 4) {
+      zoom.close();
+      return;
+    }
+    if (gesture?.swipe && event.type === "pointerup") {
+      const dx = event.clientX - gesture.x;
+      const dy = event.clientY - gesture.y;
+      if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        gestureUsed = true;
+        panX = gesture.panX;
+        panY = gesture.panY;
+        render();
+        navigate(dx < 0 ? 1 : -1);
+      }
+    }
     if (gestureUsed) suppressClickUntil = performance.now() + 500;
     // Rebase after one finger lifts so continuing to drag does not jump.
     beginGesture();

@@ -110,7 +110,7 @@
     }
     function sync() {
       cancelAnimationFrame(frame);
-      const active=!reduce.matches && !document.hidden && (visible || !!zoom) && img.complete && img.naturalWidth>0;
+      const active=!reduce.matches && !document.hidden && (!!zoom || (visible && img.complete && img.naturalWidth>0));
       canvas.hidden=!active;
       if(active) frame=requestAnimationFrame(draw);
     }
@@ -118,18 +118,16 @@
     document.addEventListener("visibilitychange",sync);
     img.addEventListener("load",sync);
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(figure);
-    img.addEventListener("medium-zoom:opened",()=>{
-      zoom=document.querySelector("body > .medium-zoom-image--opened");
-      if(!zoom) return;
-      document.body.append(canvas);
-      canvas.className="soundscape-zoom";
-      sync();
-    });
-    img.addEventListener("medium-zoom:close",()=>{
-      zoom=null;
-      img.after(canvas);
-      canvas.className="";
-      canvas.removeAttribute("style");
+    img.addEventListener("article-preview", event=>{
+      zoom=event.detail;
+      if (zoom) {
+        document.body.append(canvas);
+        canvas.className="soundscape-zoom";
+      } else {
+        img.after(canvas);
+        canvas.className="";
+        canvas.removeAttribute("style");
+      }
       sync();
     });
     sync();
