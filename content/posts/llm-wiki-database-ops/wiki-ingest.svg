@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1128" viewBox="0 0 480 376" role="img" aria-labelledby="title desc">
+  <title id="title">工单 T17 如何连到已有的手册页</title>
+  <desc id="desc">模型对照目录分析工单，新建复盘 A，补充 SOP 排查页 B。两页都引用同一份手册 D。箭头表示写入和引用方向，查询时可反向查找。</desc>
+  <style>
+    text { font: 18px "Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; fill: #334966; text-anchor: middle }
+    .head { font-size: 20px; font-weight: 700; fill: #164d96 }
+    .ref { font: bold 17px Consolas, monospace; fill: #156555 }
+    .edge { fill: none; stroke: #52759e; stroke-width: 2.2; marker-end: url(#tip); stroke-linejoin: round }
+  </style>
+  <defs>
+    <marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#52759e"/>
+    </marker>
+  </defs>
+  <rect width="480" height="376" rx="16" fill="#f7faff"/>
+  <rect x="16" y="16" width="448" height="84" rx="12" fill="#e7f1ff" stroke="#b6d4ff"/>
+  <text class="head" x="240" y="48">读工单 T17，查 Wiki 目录</text>
+  <text x="240" y="80">同一代理下 18 台告警，工单引用手册 §3.2</text>
+  <path class="edge" d="M240 100V118H124V134"/>
+  <path class="edge" d="M240 100V118H356V134"/>
+  <g transform="translate(16 138)">
+    <rect width="216" height="80" rx="12" fill="white" stroke="#a7c4ee"/>
+    <text x="108" y="31" class="head">A · 新建复盘页</text>
+    <text x="108" y="60">记下甲的末次心跳</text>
+  </g>
+  <g transform="translate(248 138)">
+    <rect width="216" height="80" rx="12" fill="white" stroke="#a7c4ee"/>
+    <text x="108" y="31" class="head">B · 补充排查页</text>
+    <text x="108" y="60">先查是否共用代理</text>
+  </g>
+  <path class="edge" d="M124 218V266"/>
+  <path class="edge" d="M356 218V266"/>
+  <text class="ref" x="162" y="248">[[d]]</text>
+  <text class="ref" x="394" y="248">[[d]]</text>
+  <rect x="16" y="270" width="448" height="88" rx="12" fill="#e5f7f2" stroke="#95d7ca"/>
+  <text x="240" y="303" class="head" style="fill:#105c50">D · 沿用《代理心跳核验》</text>
+  <text x="240" y="334">按手册 §3.2 核对发送记录和接收记录</text>
+</svg>

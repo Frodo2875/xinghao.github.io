@@ -19,17 +19,46 @@ build:
 
 假设《代理心跳核验》全文没有“采集超时”里的任何一个字，向量检索也没找到它。它依然能排进前三。原因藏在返回结果前的最后一步：给关联页留位置。
 
+上个月同事已经翻过工单和手册了。换我值班，还得从头找一遍吗？
+
+[Karpathy 的想法](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)是把上次整理的结果留下来。原件留着备查，另给 LLM 一份写作约定，让它把分散在几份资料里的事实写成相互引用的 Markdown 页面。新资料来了，再对照旧页补证据、标出有出入的地方。这层能接着改、接着用的页面，就是 LLM Wiki。
+
 ## 从一份工单到一组可检索的页面
 
-上次写[《Agent 技术追踪》]({{< relref "/posts/agent-technology-tracking" >}})时提到了 [Karpathy 的 LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)。这次顺着下图，读的是 [nashsu/llm_wiki 的 v0.6.13 快照](https://github.com/nashsu/llm_wiki/tree/e08cfce65aad8b76b13546a081c1a8d4422b70c3)，下文行号均指向 `e08cfce`。
+上次写[《Agent 技术追踪》]({{< relref "/posts/agent-technology-tracking" >}})时提到了这个思路。这次顺着下图，读的是 [nashsu/llm_wiki 的 v0.6.13 快照](https://github.com/nashsu/llm_wiki/tree/e08cfce65aad8b76b13546a081c1a8d4422b70c3)，下文行号均指向 `e08cfce`。
 
 {{< wiki-architecture >}}
 
-图里拿常见的分块 RAG 作对照。两者都可以在查询时召回文本块。LLM Wiki 把一部分跨文档整理工作提前到写入时做，留下可修改、可追溯的 Markdown 页面。这样，上次事故里“查过哪份手册”这条关系，下次也能参与检索。
+常见的分块 RAG 会更新工单对应的文本块和索引，提问时再拼接召回的片段。Wiki 还多问一句，**工单改了，哪几页也得跟着改？** Karpathy 提到，小库翻[目录](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)就能用。下文的关键词检索、可选向量检索、RRF 和图扩展是[这个版本的选择](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src-tauri/src/commands/search.rs#L420-L486)。
+
+**下文工单、手册和页面均为构造示例，未实际运行模型。** 假设 DBA 手册和排查 SOP 已经入库，分别整理成 D《代理心跳核验》和 B《采集断点排查》。
+
+> **DBA 手册 §3.2**　代理每 60 秒上报一次心跳。中心连续三个周期没收到，核对代理发送记录和中心接收记录。
+>
+> **工单 T17**　09:05，代理甲下 20 台实例中有 18 台采集超时。按手册 §3.2 查，中心最后一次收到甲的心跳是 08:59。原因待查。
 
 1. **判断是否重做。** 按来源标识查缓存，核对解析文本的 SHA-256，再检查上次写出的文件是否都在。删掉一张产物页，即使原文没改也会重新处理。反过来，只改了整理规则，原文哈希不会变，回填旧资料时要考虑主动重跑。[缓存判定](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/ingest-cache.ts#L67-L99)
 2. **拆出事实和关系。** `buildAnalysisPrompt` 结合用途、目录和结构约定，让模型辨认实体、已有条目和冲突。长资料超出预算时，先分块分析并滚动汇总。假设可用正文预算为 40,000，目标块长为 $40{,}000\times0.55=22{,}000$，重叠目标为 $22{,}000\times0.08=1{,}760$。这两个数按文本长度计算，实际分界会随段落调整。[分析入口](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/ingest.ts#L1037-L1083) · [切分与检查点](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/ingest.ts#L3240-L3280)
-3. **把结果写回 Wiki。** 第二阶段生成 `FILE` 和 `REVIEW` 块。程序校验文件路径，区分待审建议和页面。更正一张工单时，只有这一个来源的页面可替换旧正文，多来源页面则合并并整理 `sources`。这能避免已撤回的故障结论被原样拼回去。[生成](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/ingest.ts#L1132-L1190) · [路径校验](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/ingest.ts#L578-L601) · [合并写入](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/ingest.ts#L2266-L2291)
+3. **把结果写回 Wiki。** 第二阶段生成 `FILE` 块，需要人判断的内容还可以写进 [`REVIEW` 块](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/ingest.ts#L2599-L2605)。程序校验文件路径，区分待审建议和页面。更正一张工单时，只有这一个来源的页面可替换旧正文，多来源页面则合并并整理 `sources`。这能避免已撤回的故障结论被原样拼回去。[生成](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/ingest.ts#L1132-L1190) · [路径校验](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/ingest.ts#L578-L601) · [合并写入](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/ingest.ts#L2266-L2291)
+
+读 T17 时，模型按[分析提示](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/ingest.ts#L2434-L2492)对照目录。假设 D 的简介里有“DBA 手册 §3.2”，就有了复用 D 的线索。“18 台告警实例都挂在甲下面”写进复盘 A，排查顺序补到 B。至于甲有没有停，工单没说。
+
+按[生成约定](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/ingest.ts#L2535-L2588)，本例让模型写一份 T17 摘要，另用两个 `FILE` 块分别写 A 和 B。下面只摘 A 的 Markdown 正文。后面手算也省去 `title`、`sources` 等页头字段，免得重复计分。
+
+```markdown
+# 采集超时复盘
+
+09:05，甲下 18/20 台告警。
+按 [[d]] 查中心记录。
+末次心跳 08:59。
+原因待查。原单 T17。
+```
+
+B 里只需补一句“多台实例一起断报，先查是否共用代理，再按 `[[d]]` 核对”。**D 里还要补上指回 A、B 的链接吗？** 不用。检索时，Rust [按文件名等别名找到目标，把两个方向都记进邻接表](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src-tauri/src/commands/search.rs#L567-L599)。报表页 C 和执行计划页 E 原本就在库里，这次没动。
+
+![工单 T17 经分析后新建复盘 A、补充排查页 B，两页都指向已有的手册页 D。](wiki-ingest.svg)
+
+再来一张 T18，心跳正常，样本却卡在入库前。若模型把这条例外写回 B 的原路径，程序会[合并来源并尝试合并正文](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src/lib/page-merge.ts#L109-L156)。我会核对 B 里有没有留下“心跳正常，继续查入库”这一支。合并失败也可能只留下新正文，`sources` 里有两张单，不代表两条经验都还在。
 
 ## 手算一次“采集超时”
 
@@ -161,6 +190,10 @@ $$
 | 这一次也成立吗？ | 对齐代理心跳、任务执行时间、中心接收时间和入库时间。心跳正常、中心已收、入库滞后时，先查消费积压与写入延迟。 |
 
 举个假设。代理甲下 20 台有 18 台超时，代理乙下 80 台有 2 台超时。全局看只有 **20%**，按代理拆开却是 **90% 和 2.5%**。这时我会优先核查甲的共同链路，同时保留乙的两条例外。单凭这个比例，还不能认定甲宕机。
+
+在智控平台里，我会把 D 写成核验单。手册给口径，SOP 给步骤，工单留下当时的证据和例外。比如“连续三个周期”旁边就附手册版本和 §3.2，B 则注明 SOP 条款和工单号 T17、T18。只在启用周期心跳的代理上用这条规则。换了上报周期，先核对版本，不能把三分钟写死。
+
+假设这次也在 09:05 告警。按代理编号查中心数据库的实时心跳表，末次心跳是 08:59，按手册算已过六个周期。若代理在 09:04 还发过心跳，我会用同一条消息的编号核对中心接收日志。中心收到了，库里却没更新，就先查写入延迟，别急着重启代理。**Wiki 给出查法，监控记录验证条件，根因和处置由值班 DBA 结合两端证据判断。**
 
 这里有个容易漏掉的细节。D 如果是纯图扩展页，[返回摘要](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src-tauri/src/commands/search.rs#L678-L689)只说明它是谁的邻居。[Agent 工具](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src-tauri/src/agent/tools.rs#L942-L996)会附带路径等信息，[引用上下文](https://github.com/nashsu/llm_wiki/blob/e08cfce65aad8b76b13546a081c1a8d4422b70c3/src-tauri/src/agent/context.rs#L218-L263)还有长度限制。**搜到手册、读过手册、现场证据符合手册，是三件不同的事。**
 
