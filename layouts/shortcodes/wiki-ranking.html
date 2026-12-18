@@ -1,0 +1,41 @@
+{{- $script := resources.Get "js/wiki-ranking.js" | minify | fingerprint -}}
+<figure class="wiki-rank" style="border:1px solid var(--ocean-border,#a3b6cc);border-radius:1rem;padding:clamp(.5rem,2vw,1.1rem)">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;font-size:.94rem">
+    <label>返回页数 K
+      <select style="color:inherit;appearance:auto;background:transparent;cursor:pointer;border:1px solid currentColor;border-radius:.45rem;padding:.1rem .5rem">
+        <option>1</option><option>2</option><option selected>3</option>
+      </select>
+    </label>
+    <label style="cursor:pointer"><input type="checkbox" checked style="accent-color:#2563eb"> 启用向量</label>
+  </div>
+  <svg viewBox="0 0 436 274" width="100%" role="img" aria-label="B 和 A 都连到心跳手册 D，C 只连到执行计划 E。线旁数字表示各自的投票权重。" fill="currentColor" font-size="19" style="display:block;max-width:32rem;margin:.65rem auto">
+    <text x="0" y="24" font-weight="700" data-rank>融合榜</text>
+    <text x="269" y="24" font-weight="700">一跳候选</text>
+    <g fill="none" stroke="#6394da" stroke-width="2.5">
+      <path d="M158 73 C211 73 217 87 267 87"/>
+      <path d="M158 149 C208 149 217 109 267 109"/>
+      <path d="M158 225 H267"/>
+    </g>
+    {{- range $i, $page := slice "B  采集断点" "A  超时复盘" "C  报表变慢" }}
+    <g data-seed transform="translate(0 {{ add 44 (mul $i 76) }})">
+      <rect width="158" height="58" rx="10" fill="#3b82f6" fill-opacity=".12" stroke="#6098e9"/>
+      <text x="79" y="36" text-anchor="middle" font-weight="600">{{ $page }}</text>
+    </g>
+    {{- end }}
+    <g text-anchor="middle" font-weight="600">
+      <text x="211" y="64" data-vote>1</text>
+      <text x="219" y="159" data-vote>1/2</text>
+      <text x="211" y="214" data-vote>1/3</text>
+    </g>
+    {{- range $i,$name := slice "D  代理心跳" "E  执行计划" }}
+    <g data-neighbor transform="translate(267 {{ add 55 (mul $i 127) }})" text-anchor="middle">
+      <rect width="168" height="86" rx="11" fill="#14b8a6" fill-opacity=".10" stroke="#26a69a"/>
+      <text x="84" y="33" font-weight="600">{{ $name }}</text>
+      <text x="84" y="64" data-score>{{ if $i }}1/3 票{{ else }}1.5 票{{ end }}</text>
+    </g>
+    {{- end }}
+  </svg>
+  <output style="display:block;text-align:center;background:rgba(59,130,246,.10);border-radius:.65rem;padding:.65rem;font-weight:650">返回　B → A → D</output>
+  <figcaption style="text-align:center;font-size:.9rem;margin:.75rem 0 0">D 获得 1 个名额，替换了 C。</figcaption>
+</figure>
+<script defer src="{{ $script.RelPermalink }}"></script>

@@ -1,0 +1,13 @@
+{{- $flow := .Page.Resources.Get "wiki-flow.svg" -}}
+{{- $original := .Page.Resources.Get "llmwiki.webp" -}}
+<figure>
+  <img class="my-0 rounded-md" loading="lazy" decoding="async"
+    src="{{ $flow.RelPermalink }}" width="1440" height="1872"
+    alt="采集超时算例。复盘和排查页都引用了心跳手册，合并检索榜单后，手册通过一跳扩展进入前三。">
+  <details class="mt-2">
+    <summary class="cursor-pointer text-sm">展开原始架构图（点击图片可放大）</summary>
+    <img class="rounded-md" loading="lazy" decoding="async" src="{{ $original.RelPermalink }}"
+      width="{{ $original.Width }}" height="{{ $original.Height }}"
+      alt="LLM Wiki 与传统 RAG 架构对照，包括写入流程、混合检索、Agent 取证和维护">
+  </details>
+</figure>

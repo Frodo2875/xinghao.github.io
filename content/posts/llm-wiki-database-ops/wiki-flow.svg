@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1872" viewBox="0 0 480 624" role="img" aria-labelledby="title desc">
+  <title id="title">LLM Wiki 如何从工单找到手册</title>
+  <desc id="desc">入库时按来源更新相互链接的页面，查询时合并关键词榜与可选向量榜，再补入邻居页。Agent 回读来源后给出可核实的线索。</desc>
+  <style>
+    text { font: 19px "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #243852 }
+    .title { font-size: 23px; font-weight: 700; fill: #112542 }
+    .label { font-size: 16px; font-weight: 600; fill: #506681 }
+    .head { font-weight: 700; font-size: 21px; fill: currentColor }
+    .num { font-weight: 700; font-size: 17px; fill: white; text-anchor: middle }
+    .line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+  </style>
+  <rect width="480" height="624" rx="16" fill="#f7faff"/>
+  <text x="22" y="38" class="title">LLM Wiki 的检索路径</text>
+  <text x="457" y="36" text-anchor="end" class="label">v0.6.13</text>
+  <text x="22" y="72">常见分块 RAG　分块建索引 → 召回 → 回答</text>
+  <g transform="translate(16 96)" color="#1755ad">
+    <rect width="448" height="132" rx="13" fill="#e7f1ff" stroke="#b6d4ff"/>
+    <circle cx="32" cy="31" r="17" fill="currentColor"/>
+    <text x="32" y="37" class="num">01</text>
+    <text x="60" y="38" class="head">写入时整理工单</text>
+    <path class="line" d="M400 16h18l9 9v20h-27z M418 16v10h9 M406 31h14 M406 37h10"/>
+    <text x="18" y="78">核对文本哈希，提取实体、事实和冲突</text>
+    <text x="18" y="110">更新复盘页 A、排查页 B，链接到手册 D</text>
+  </g>
+  <g color="#758ba8" class="line"><path d="M240 229v22m-6-6 6 6 6-6 M240 416v22m-6-6 6 6 6-6"/></g>
+  <g transform="translate(16 256)" color="#6642a1">
+    <rect width="448" height="159" rx="13" fill="#f2edff" stroke="#d5c5f9"/>
+    <circle cx="32" cy="31" r="17" fill="currentColor"/>
+    <text x="32" y="37" class="num">02</text>
+    <text x="60" y="38" class="head">查询时搜索“采集超时”</text>
+    <g class="line"><circle cx="411" cy="28" r="11"/><path d="m419 36 9 9"/></g>
+    <text x="18" y="76">关键词榜 A、B、C　向量榜 B、C、A</text>
+    <text x="18" y="108">按名次融合 → B、A、C</text>
+    <text x="18" y="140">一跳扩展 → 手册 D 替换报表页 C</text>
+  </g>
+  <g transform="translate(16 443)" color="#944707">
+    <rect width="448" height="131" rx="13" fill="#fff3de" stroke="#f3d09d"/>
+    <circle cx="32" cy="31" r="17" fill="currentColor"/>
+    <text x="32" y="37" class="num">03</text>
+    <text x="60" y="38" class="head">Agent 返回排查线索</text>
+    <path class="line" d="M399 17h29v23h-17l-9 7v-7h-3z M407 28l5 5 9-10"/>
+    <text x="18" y="77">读手册、查来源，再核实现场心跳</text>
+    <text x="18" y="109">确认结论后，人工选择是否保存问答</text>
+  </g>
+  <text x="22" y="605" class="label">本文算例　K = 3，已启用向量检索</text>
+</svg>

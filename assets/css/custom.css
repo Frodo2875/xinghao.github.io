@@ -477,3 +477,22 @@ main .article-link--card:is(:hover, :focus-within) {
 .reading-list h2 { text-wrap: balance; font-size: 1.15rem; font-weight: 700; line-height: 1.5; }
 .reading-list p { margin-top: .5rem; }
 .reading-list p, #post-search-status { font-size: .95rem; opacity: .8; line-height: 1.75; }
+
+/* Match the illustrated walkthrough to its reading column when the TOC stacks. */
+@media (width < 64rem) {
+  main > article:has(.wiki-rank) {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+  main > article:has(.wiki-rank) > :is(header, footer),
+  main > article:has(.wiki-rank) > .prose > .max-w-fit,
+  .article-content:has(.wiki-rank) {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+@media (max-width: 30rem) {
+  .article-content:has(.wiki-rank) :is(td, th) {
+    padding-inline: .35em;
+  }
+}
