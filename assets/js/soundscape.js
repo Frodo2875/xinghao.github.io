@@ -1,21 +1,9 @@
-// Coordinates follow the painted staves in the two 1672 x 941 watercolours.
+// Coordinates follow the painted details in the 1672 x 941 watercolours.
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const {sin, cos, PI} = Math;
 
-  function paintScene(ctx, night) {
-    const ribbon = night
-      ? "M132 225 C50 129 279 80 305 112 M572 277 C698 248 794 180 905 211 S1059 312 1175 280"
-      : "M722 799 C853 736 853 697 715 671 M432 605 C262 548 75 605 123 455 M71 393 C-22 318 27 254 110 236 M24 152 C-36 63 260 -18 363 38";
-    // Fade at the edges where the ribbon passes behind a painted card.
-    const tracks = ribbon.split(/ (?=M)/).map(segment => {
-      const path=document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d",segment);
-      return {path, length:path.getTotalLength()};
-    });
-    const stars = night
-      ? [[50,94],[158,43],[231,314],[70,328],[485,165],[606,315],[707,66],[799,22],[975,341],[1080,151],[1376,297],[1458,96],[1540,180],[1578,45]]
-      : [[53,161],[262,25],[163,472],[303,607],[718,760],[839,752],[764,835],[796,117],[1101,202]];
+  function paintScene(ctx, scene) {
     const light = (x,y,r,opacity,colour="255,200,107") => {
       const g = ctx.createRadialGradient(x,y,0,x,y,r);
       g.addColorStop(0, "rgba("+colour+","+opacity+")");
@@ -34,8 +22,117 @@
       ctx.closePath();
       ctx.fill();
     }
+    if (scene === "rally") {
+      // The two panes to the left of the players. Keep moving light behind the frames.
+      const panes = new Path2D("M1 284 L284 296 L284 418 L1 427Z M307 298 L445 304 L446 365 L401 414 L309 417Z");
+      const leaf = new Path2D("M0 9 Q-3 2 -12 0 L-6 -2 L-7 -8 L-2 -5 L1 -13 L4 -6 L10 -8 L8 -2 L12 0 Q4 3 0 9");
+      return t => {
+        ctx.save();
+        ctx.clip(panes);
+        for (let i=0;i<4;i++) {
+          const x=((t*(135+i*19)+137*i)%620)-75;
+          const y=396-i*8-x*.022;
+          light(x,y,29,.65,"255,115,65");
+          light(x,y,7,.95);
+          ctx.fillStyle="rgba(255,184,107,.52)";
+          ctx.fillRect(x-42,y-1,42,2);
+        }
+        ctx.restore();
+        for (let i=0;i<5;i++) {
+          const u=(t/(9+i)+i*.382)%1;
+          ctx.save();
+          ctx.translate(66+i*73+sin(10*u+i)*37+u*35,114+u*304+sin(12*u)*10);
+          ctx.rotate(sin(u*9+i)*.98+i);
+          ctx.scale(.85,.64+.31*sin(t*2+i));
+          ctx.fillStyle="rgba(255,147,47,"+(.92*sin(PI*u))+")";
+          ctx.fill(leaf);
+          ctx.restore();
+        }
+        for(const [x,y] of [[1113,65],[1590,116]]) {
+          light(x,y,175,.17+.06*sin(1.35*t+x));
+        }
+        // Reflections, dust in the lamplight and a glint on the painted bounce.
+        for(let i=0;i<44;i++) {
+          const u=(i*.618+t*(.036+i%5*.006))%1;
+          const x=(i*197)%1672+17*sin(i+t*.72);
+          const y=920-u*804;
+          if((x>442&&x<810 || x>980&&x<1360)&&y<440)continue;
+          light(x,y,3+i%6,.82*sin(PI*u)**2);
+        }
+        const u=(t/3.5)%1;
+        if(u<.43) {
+          const p=u/.43;
+          spark(950-183*p,712+149*p**3,6,sin(p*PI));
+        }
+        spark(768,862,10+10*Math.exp(-(((u-.43)*15)**2)),.55+.39*cos((u-.43)*PI*2));
+        light(154,658,86,.17+.11*sin(1.3*t));
+        for(const x of [325,460,895,1396]) light(x,842,56,.13+.09*sin(t*1.4+x));
+      };
+    }
+
+    if (scene === "seedling") {
+      const stars=[[97,58],[480,81],[411,30],[594,121],[621,221],[1567,102],[231,136],[281,163],[1379,182],[376,178],[103,249]];
+      // A few wind-borne seeds drift on either side of the still figure.
+      const fluff=new Path2D();
+      for(let i=-6;i<=6;i++){
+        fluff.moveTo(0,0);
+        fluff.lineTo(20*sin(i*.22),-18*cos(i*.22));
+      }
+      fluff.moveTo(0,0);
+      fluff.quadraticCurveTo(3,11,-3,26);
+      return t=>{
+        stars.forEach(([x,y],i)=>{
+          const a=(.5+.5*sin(1.25*t+i*5.7))**3;
+          light(x,y,i===1?99:35,a*.46);
+          spark(x,y,i===1?29:11,a);
+        });
+        for(let i=0;i<44;i++) {
+          const x=(i*247+15)%1672;
+          if(x>648&&x<1160)continue;
+          spark(x,15+(i*97)%265,2+i%5,(.5+.5*sin(i+t*(1+i%4*.37)))**3);
+        }
+        const pulse=.5+.5*sin(t*1.24);
+        light(1032,466,79+45*pulse,.25+.35*pulse);
+        light(710,468,102,.16+.14*sin(t*1.24-.8));
+        spark(628,473,7,.48+.47*sin(2.4*t));
+        for(const [x,y] of [[494,858],[626,870],[733,895],[1350,739],[1394,704]]) {
+          light(x,y,44,.33+.31*sin(1.65*t+x));
+        }
+        for(let i=0;i<6;i++){
+          const u=(i*.371+t/(14+i*1.6))%1;
+          const x=(i%2?1422:89)+168*u+113*sin(i)+24*sin(10*u+i);
+          const y=668-570*u+24*cos(i+u*11);
+          ctx.save();
+          ctx.translate(x,y);
+          ctx.rotate(.46+.36*sin(t*.74+i));
+          const size=.46+.12*(i%4);
+          ctx.scale(size,size);
+          ctx.globalAlpha=.84*sin(PI*u);
+          ctx.strokeStyle="#ffecc2";
+          ctx.lineWidth=1.45;
+          ctx.stroke(fluff);
+          light(0,0,22,.62);
+          light(-3,26,5,.98);
+          ctx.restore();
+        }
+      };
+    }
+
+    const night=scene==="starlight";
+
+    const ribbon = night
+      ? "M132 225 C50 129 279 80 305 112 M572 277 C698 248 794 180 905 211 S1059 312 1175 280"
+      : "M722 799 C853 736 853 697 715 671 M432 605 C262 548 75 605 123 455 M71 393 C-22 318 27 254 110 236 M24 152 C-36 63 260 -18 363 38";
+    // Fade at the edges where the ribbon passes behind a painted card.
+    const tracks = ribbon.split(/ (?=M)/).map(segment => {
+      const path=document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d",segment);
+      return {path, length:path.getTotalLength()};
+    });
+    const stars = night
+      ? [[50,94],[158,43],[231,314],[70,328],[485,165],[606,315],[707,66],[799,22],[975,341],[1080,151],[1376,297],[1458,96],[1540,180],[1578,45]]
+      : [[53,161],[262,25],[163,472],[303,607],[718,760],[839,752],[764,835],[796,117],[1101,202]];
     return t => {
-      ctx.clearRect(0,0,1672,941);
       stars.forEach(([x,y],i)=>{
         const pulse=(.5+.5*sin(t*(1.2+i%4*.37)+i*4))**3;
         light(x,y,25+19*pulse,.28*pulse);
@@ -91,7 +188,7 @@
     const canvas=figure.querySelector("canvas");
     const ctx=canvas.getContext("2d");
     if (!ctx) return;
-    const paint=paintScene(ctx,figure.dataset.scene==="starlight");
+    const paint=paintScene(ctx,figure.dataset.scene);
     canvas.width=1672;
     canvas.height=941;
     let visible=false, zoom=null, frame=0, last=0, time=0;
@@ -106,6 +203,7 @@
       if(now-last<32) return;
       time+=Math.min(65,now-last)/1000;
       last=now;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
       paint(time);
     }
     function sync() {
