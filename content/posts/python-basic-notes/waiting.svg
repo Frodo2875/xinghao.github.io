@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 334" width="1440" height="1002" role="img" aria-labelledby="title desc">
+<title id="title">同样的三次等待，分两轮计时</title>
+<desc id="desc">三个请求分别耗时 2、3、4 秒。第一轮串行 9 秒，第二轮并发 4 秒，两轮总计约 13 秒。</desc>
+<style>
+text{font:17px "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;fill:#354e70}
+.head{font-size:19px;font-weight:700;fill:#142e52}
+.label{fill:white;font-weight:600;text-anchor:middle}
+.note{font-size:16px;fill:#4c6585}
+</style>
+<rect width="480" height="334" rx="16" fill="#f3f8ff"/>
+<text x="20" y="34" class="head">第一轮　串行等待</text>
+<text x="458" y="34" text-anchor="end" class="head">2 + 3 + 4 = 9 秒</text>
+<rect x="24" y="53" width="96" height="32" rx="6" fill="#225cbb"/><text x="72" y="75" class="label">A　2 s</text>
+<rect x="120" y="53" width="144" height="32" rx="6" fill="#644cba"/><text x="192" y="75" class="label">B　3 s</text>
+<rect x="264" y="53" width="192" height="32" rx="6" fill="#007774"/><text x="360" y="75" class="label">C　4 s</text>
+<path d="M24 91v5M120 91v5M264 91v5M456 91v5" stroke="#819abc" stroke-width="2"/>
+<g text-anchor="middle"><text x="24" y="113">0</text><text x="120" y="113">2</text><text x="264" y="113">5</text><text x="456" y="113">9</text></g>
+<text x="20" y="147" class="head">第二轮　并发等待</text>
+<text x="458" y="147" text-anchor="end" class="head">最长 4 秒</text>
+<rect x="24" y="163" width="96" height="30" rx="6" fill="#225cbb"/><text x="72" y="184" class="label">A　2 s</text>
+<rect x="24" y="199" width="144" height="30" rx="6" fill="#644cba"/><text x="96" y="220" class="label">B　3 s</text>
+<rect x="24" y="235" width="192" height="30" rx="6" fill="#007774"/><text x="120" y="256" class="label">C　4 s</text>
+<path d="M216 161V270" stroke="#007774" stroke-width="1.6" stroke-dasharray="4 4"/>
+<text x="241" y="207">三个请求一起开始</text>
+<text x="241" y="235">等 C 完成就能收齐</text>
+<rect x="0" y="283" width="480" height="51" rx="13" fill="#dfeeff"/>
+<text x="240" y="315" text-anchor="middle" class="head">原计时器覆盖两轮　9 + 4 ≈ 13 秒</text>
+</svg>
